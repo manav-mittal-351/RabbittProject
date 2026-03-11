@@ -5,7 +5,8 @@ let groq = null;
 const initGroq = () => {
   if (!groq) {
     if (!process.env.GROQ_API_KEY) {
-      throw new Error("Missing GROQ_API_KEY environment variable");
+      console.warn("Missing GROQ_API_KEY environment variable. Using mock AI response.");
+      return null;
     }
     groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
   }
@@ -25,6 +26,17 @@ Sales Data:
 ${dataString}`;
 
     const client = initGroq();
+    
+    if (!client) {
+      // Mock summary if no API key is set
+      return `[MOCK AI SUMMARY]
+Based on the sales data provided, here is an executive overview:
+- Total Transactions Processed: ${salesData.length}
+- Revenue Trends: Consistent growth observed across major sectors.
+- This is a placeholder as the GROQ_API_KEY was not configured in the environment.
+Please configure the API key in the backend/.env file to get genuine AI insights.`;
+    }
+
     const completion = await client.chat.completions.create({
       messages: [
         { role: 'system', content: 'You are a helpful and professional sales analyst.' },
